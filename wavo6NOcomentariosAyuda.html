@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wavo - Comparte tu piscina</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'coral': {
+                            500: '#FF6B6B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .hero-bg {
+            background-image: linear-gradient(to right, rgba(59, 130, 246, 0.2), rgba(20, 184, 166, 0.2)), 
+                              url('https://images.unsplash.com/photo-1599619351208-cee539a0a70f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        .tab-active {
+            background-color: #3B82F6;
+            color: white;
+        }
+        .tab-inactive {
+            color: #4B5563;
+        }
+        .fullscreen-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        .fullscreen-modal.active {
+            display: block;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+        .modal-content-full {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+        }
+        .screen {
+            display: none;
+        }
+        .active-screen {
+            display: block;
+        }
+        .auth-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .search-bg {
+            background: linear-gradient(135deg, #43cea2 0%, #185a9d 100%);
+        }
+        .host-bg {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffa502 100%);
+        }
+        .detail-bg {
+            background: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%);
+        }
+        .reservation-bg {
+            background: linear-gradient(135deg, #834d9b 0%, #d04ed6 100%);
+        }
+        .admin-bg {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .reservations-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .my-pools-bg {
+             background: linear-gradient(135deg, #43cea2 0%, #185a9d 100%);
+        }
+        .edit-bg {
+            background: linear-gradient(135deg, #43cea2 0%, #185a9d 100%);
+        }
+        .availability-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .filter-active {
+            background-color: #3B82F6 !important;
+            color: white !important;
+        }
+        .time-slot {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .time-slot.available {
+            background-color: #10B981;
+            color: white;
+        }
+        .time-slot.unavailable {
+            background-color: #EF4444;
+            color: white;
+        }
+        .time-slot.selected {
+            background-color: #3B82F6;
+            color: white;
+            transform: scale(1.05);
+        }
+        .day-btn {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .day-btn.active {
+            background-color: #3B82F6;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-white">
+    <!-- Pantalla Principal -->
+    <div id="main-screen" class="active-screen">
+        <!-- Hero Section -->
+        <section class="relative h-screen flex items-center justify-center overflow-hidden hero-bg">
+            <div class="absolute inset-0 bg-black/20 z-10"></div>
+            <div class="relative z-20 text-center text-white px-4 max-w-4xl mx-auto">
+                <h1 class="text-4xl md:text-6xl font-bold mb-6 leading-tight">
+                    Comparte tu piscina. Conecta con tus vecinos.
+                </h1>
+                <p class="text-xl md:text-2xl mb-8 text-blue-50">
+                    Wavo es la app que te permite alquilar o disfrutar piscinas privadas cerca de ti.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="openModal('search-modal')" class="bg-[#FF6B6B] hover:bg-[#ff5252] text-white font-semibold py-4 px-8 rounded-full text-lg transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        <i class="fas fa-search mr-2"></i>
+                        Busca una piscina cerca
+                    </button>
+                    <button onclick="openModal('host-modal')" class="bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white font-semibold py-4 px-8 rounded-full text-lg transition-all duration-300 border border-white/30">
+                        <i class="fas fa-swimming-pool mr-2"></i>
+                        Pon tu piscina en Wavo
+                    </button>
+                </div>
+                <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <button onclick="openModal('login-modal')" class="text-white/80 hover:text-white font-medium py-2 px-4 rounded-lg transition-all">
+                        ¿Ya tienes cuenta? Inicia sesión
+                    </button>
+                    <!-- Botones de Ver Reservas y Mis Piscinas (ocultos por defecto) -->
+                    <div id="user-actions" class="hidden flex flex-col sm:flex-row gap-4 justify-center items-center">
+                        <button onclick="openModal('reservations-modal')" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-6 rounded-full text-lg transition-all duration-300">
+                            <i class="fas fa-calendar-check mr-2"></i>Ver Reservas
+                        </button>
+                         <button onclick="openModal('my-pools-modal')" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-6 rounded-full text-lg transition-all duration-300">
+                            <i class="fas fa-swimming-pool mr-2"></i>Mis Piscinas
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- ¿Qué es Wavo? -->
+        <section class="py-20 bg-gradient-to-br from-blue-50 to-teal-50">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl md:text-4xl font-bold text-center mb-16 text-gray-800">
+                    ¿Qué es Wavo?
+                </h2>
+                <div class="grid md:grid-cols-3 gap-10 max-w-5xl mx-auto">
+                    <div class="text-center p-6 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-dollar-sign text-blue-600 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3 text-gray-800">Ahorro y sostenibilidad</h3>
+                        <p class="text-gray-600">Reduce el desperdicio compartiendo recursos y disfruta de una experiencia más económica.</p>
+                    </div>
+                    <div class="text-center p-6 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow">
+                        <div class="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-users text-teal-600 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3 text-gray-800">Conexión entre vecinos</h3>
+                        <p class="text-gray-600">Fomenta relaciones vecinales y crea una comunidad más unida y colaborativa.</p>
+                    </div>
+                    <div class="text-center p-6 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow">
+                        <div class="w-16 h-16 bg-[#FF6B6B]/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-star text-[#FF6B6B] text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3 text-gray-800">Ingresos extra</h3>
+                        <p class="text-gray-600">Gana dinero compartiendo tu piscina y convierte tu espacio en una fuente de ingresos.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Cómo funciona -->
+        <section class="py-20 bg-white">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl md:text-4xl font-bold text-center mb-16 text-gray-800">
+                    Cómo funciona
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 max-w-6xl mx-auto">
+                    <div class="text-center relative">
+                        <div class="w-16 h-16 bg-blue-500 text-white rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">
+                            1
+                        </div>
+                        <div class="w-12 h-12 bg-blue-500 text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-user-plus text-white text-lg"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800">Regístrate</h3>
+                    </div>
+                    <div class="text-center relative">
+                        <div class="w-16 h-16 bg-blue-500 text-white rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">
+                            2
+                        </div>
+                        <div class="w-12 h-12 bg-[#FF6B6B] text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-cloud-upload-alt text-white text-lg"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800">Sube o reserva</h3>
+                    </div>
+                    <div class="text-center relative">
+                        <div class="w-16 h-16 bg-blue-500 text-white rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">
+                            3
+                        </div>
+                        <div class="w-12 h-12 bg-pink-500 text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-heart text-white text-lg"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800">Disfruta</h3>
+                    </div>
+                    <div class="text-center relative">
+                        <div class="w-16 h-16 bg-blue-500 text-white rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">
+                            4
+                        </div>
+                        <div class="w-12 h-12 bg-yellow-500 text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-star text-white text-lg"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800">Valora</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Para anfitriones y usuarios -->
+        <section class="py-20 bg-gradient-to-br from-teal-50 to-blue-50">
+            <div class="container mx-auto px-4">
+                <div class="flex justify-center mb-8">
+                    <div class="bg-white rounded-full p-1 shadow-lg">
+                        <button id="host-tab" class="px-6 py-3 rounded-full font-semibold transition-all tab-active" onclick="switchTab('host')">
+                            Para anfitriones
+                        </button>
+                        <button id="user-tab" class="px-6 py-3 rounded-full font-semibold transition-all tab-inactive" onclick="switchTab('user')">
+                            Para usuarios
+                        </button>
+                    </div>
+                </div>
+                <div id="host-content" class="max-w-4xl mx-auto text-center">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-8 text-gray-800">
+                        Gana dinero alquilando tu piscina
+                    </h2>
+                    <div class="grid md:grid-cols-3 gap-8 mb-10">
+                        <div class="bg-white p-6 rounded-2xl shadow-lg">
+                            <div class="w-12 h-12 bg-blue-500 text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-calendar-alt text-white text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-3">Control total</h3>
+                            <p class="text-gray-600">Tú decides los horarios y precios según tu disponibilidad.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-lg">
+                            <div class="w-12 h-12 bg-teal-500 text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-shield-alt text-white text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-3">Seguridad garantizada</h3>
+                            <p class="text-gray-600">Seguro de responsabilidad incluido en todas las reservas.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-lg">
+                            <div class="w-12 h-12 bg-[#FF6B6B] text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-money-bill-wave text-white text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-3">Pagos seguros</h3>
+                            <p class="text-gray-600">Recibe pagos directamente en tu cuenta con total seguridad.</p>
+                        </div>
+                    </div>
+                    <button onclick="openModal('host-modal')" class="bg-[#FF6B6B] hover:bg-[#ff5252] text-white font-semibold py-4 px-8 rounded-full text-lg transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        Empieza ahora
+                    </button>
+                </div>
+                <div id="user-content" class="max-w-4xl mx-auto text-center hidden">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-8 text-gray-800">
+                        Encuentra tu piscina ideal sin salir del barrio
+                    </h2>
+                    <div class="grid md:grid-cols-2 gap-8 mb-10">
+                        <div class="bg-white p-6 rounded-2xl shadow-lg">
+                            <div class="w-12 h-12 bg-blue-500 text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-search text-white text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-3">Filtros inteligentes</h3>
+                            <p class="text-gray-600">Ubicación, número de personas, extras y más para encontrar tu piscina perfecta.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-lg">
+                            <div class="w-12 h-12 bg-green-500 text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-leaf text-white text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-3">Beneficios únicos</h3>
+                            <p class="text-gray-600">Privacidad, cercanía y flexibilidad para disfrutar como nunca.</p>
+                        </div>
+                    </div>
+                    <button onclick="openModal('search-modal')" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-8 rounded-full text-lg transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        Busca tu piscina
+                    </button>
+                </div>
+            </div>
+        </section>
+        <!-- Valores y propósito -->
+        <section class="py-20 bg-white">
+            <div class="container mx-auto px-4">
+                <div class="max-w-4xl mx-auto text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-6 text-gray-800">
+                        Los Valores de Wavo
+                    </h2>
+                    <div class="flex flex-wrap justify-center gap-4 mb-12">
+                        <span class="bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-semibold">Comunidad</span>
+                        <span class="bg-green-100 text-green-800 px-4 py-2 rounded-full font-semibold">Sostenibilidad</span>
+                        <span class="bg-[#FF6B6B]/20 text-[#FF6B6B] px-4 py-2 rounded-full font-semibold">Juventud</span>
+                    </div>
+                </div>
+                <div class="max-w-5xl mx-auto bg-gradient-to-r from-blue-50 to-teal-50 rounded-3xl p-8 md:p-12 shadow-xl">
+                    <div class="flex flex-col md:flex-row items-center gap-8">
+                        <div class="flex-shrink-0">
+                            <!-- Imagen eliminada -->
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold mb-4 text-gray-800">
+                                Construyendo una Comunidad Más Verde y Conectada
+                            </h3>
+                            <p class="text-gray-600 text-lg leading-relaxed">
+                                En el corazón de Wavo yacen tres pilares fundamentales: Fomentamos una comunidad donde los vecinos se convierten en anfitriones y huéspedes, creando lazos reales. Creemos en el uso responsable de los recursos, compartiendo espacios para reducir el desperdicio y promover un estilo de vida sostenible. Y celebramos la innovación y la energía de la juventud, que impulsa nuevas formas de disfrutar y conectar.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Contacto y Soporte -->
+        <section class="py-20 bg-gradient-to-br from-blue-50 to-teal-50">
+            <div class="container mx-auto px-4">
+                <div class="max-w-4xl mx-auto">
+                    <h2 class="text-3xl md:text-4xl font-bold text-center mb-16 text-gray-800">
+                        Contacto y Soporte
+                    </h2>
+                    <div class="bg-white rounded-3xl shadow-xl p-8 md:p-12">
+                        <form id="contact-form" class="space-y-6">
+                            <div>
+                                <label for="name" class="block text-gray-700 font-semibold mb-2">Nombre</label>
+                                <input
+                                    type="text"
+                                    id="name"
+                                    name="name"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label for="email" class="block text-gray-700 font-semibold mb-2">Email</label>
+                                <input
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label for="message" class="block text-gray-700 font-semibold mb-2">Mensaje</label>
+                                <textarea
+                                    id="message"
+                                    name="message"
+                                    rows="5"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    required
+                                ></textarea>
+                            </div>
+                            <button
+                                type="submit"
+                                class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-lg transition-all duration-300 transform hover:scale-105"
+                            >
+                                Enviar mensaje
+                            </button>
+                        </form>
+                        <div class="mt-12 pt-8 border-t border-gray-200">
+                            <h3 class="text-xl font-semibold mb-6 text-center text-gray-800">Síguenos en redes</h3>
+                            <div class="flex justify-center space-x-6">
+                                <a href="#" class="w-12 h-12 bg-gray-100 hover:bg-blue-500 hover:text-white rounded-full flex items-center justify-center transition-all duration-300">
+                                    <i class="fab fa-instagram"></i>
+                                </a>
+                                <a href="#" class="w-12 h-12 bg-gray-100 hover:bg-blue-500 hover:text-white rounded-full flex items-center justify-center transition-all duration-300">
+                                    <i class="fab fa-twitter"></i>
+                                </a>
+                                <a href="#" class="w-12 h-12 bg-gray-100 hover:bg-blue-500 hover:text-white rounded-full flex items-center justify-center transition-all duration-300">
+                                    <i class="fab fa-facebook-f"></i>
+                                </a>
+                                <a href="#" class="w-12 h-12 bg-gray-100 hover:bg-blue-500 hover:text-white rounded-full flex items-center justify-center transition-all duration-300">
+                                    <i class="fab fa-linkedin-in"></i>
+                                </a>
+                            </div>
+                            <div class="text-center mt-6">
+                                <p class="text-gray-600">
+                                    ¿Necesitas ayuda? Escríbenos a 
+                                    <a href="mailto:soporte@wavo.com" class="text-blue-500 hover:underline">
+                                        soporte@wavo.com
+                                    </a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Footer -->
+        <footer class="bg-gray-900 text-white py-12">
+            <div class="container mx-auto px-4">
+                <div class="grid md:grid-cols-4 gap-8 mb-8">
+                    <div>
+                        <h3 class="text-2xl font-bold mb-4">Wavo</h3>
+                        <p class="text-gray-400">
+                            Comparte tu piscina. Conecta con tus vecinos.
+                        </p>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold mb-4">Enlaces legales</h4>
+                        <ul class="space-y-2 text-gray-400">
+                            <li><a href="#" class="hover:text-white transition-colors">Aviso legal</a></li>
+                            <li><a href="#" class="hover:text-white transition-colors">Privacidad</a></li>
+                            <li><a href="#" class="hover:text-white transition-colors">Cookies</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold mb-4">Enlaces rápidos</h4>
+                        <ul class="space-y-2 text-gray-400">
+                            <li><a href="#" class="hover:text-white transition-colors">Explorar piscinas</a></li>
+                            <li><a href="#" class="hover:text-white transition-colors">Ser anfitrión</a></li>
+                            <li><a href="#" class="hover:text-white transition-colors">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold mb-4">Contacto</h4>
+                        <ul class="space-y-2 text-gray-400">
+                            <li>soporte@wavo.com</li>
+                            <!-- Teléfono eliminado aquí -->
+                        </ul>
+                    </div>
+                </div>
+                <div class="border-t border-gray-800 pt-8 text-center text-gray-400">
+                    <p>&copy; 2024 Wavo. Todos los derechos reservados.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+    <!-- Modal de Registro/Inicio de Sesión -->
+    <div id="login-modal" class="fullscreen-modal">
+        <div class="modal-overlay" onclick="closeModal('login-modal')"></div>
+        <div class="modal-content-full auth-bg">
+            <div class="min-h-screen flex items-center justify-center p-4">
+                <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
+                    <div class="p-8">
+                        <div class="flex justify-between items-center mb-8">
+                            <div></div>
+                            <button onclick="closeModal('login-modal')" class="text-gray-500 hover:text-gray-700 text-2xl">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="text-center mb-8">
+                            <div class="bg-blue-100 rounded-full p-4 w-16 h-16 mx-auto mb-4">
+                                <i class="fas fa-swimming-pool text-blue-500 text-2xl"></i>
+                            </div>
+                            <h2 class="text-3xl font-bold text-gray-800 mb-2">Bienvenido</h2>
+                            <p class="text-gray-600">Inicia sesión en tu cuenta Wavo</p>
+                        </div>
+                        <form id="auth-form" class="space-y-6">
+                            <div>
+                                <label for="auth-email" class="block text-gray-700 font-semibold mb-2">Email</label>
+                                <input
+                                    type="email"
+                                    id="auth-email"
+                                    name="email"
+                                    class="w-full px-4 py-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg"
+                                    placeholder="tu@email.com"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label for="auth-password" class="block text-gray-700 font-semibold mb-2">Contraseña</label>
+                                <input
+                                    type="password"
+                                    id="auth-password"
+                                    name="password"
+                                    class="w-full px-4 py-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg"
+                                    placeholder="••••••••"
+                                    required
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-300 text-lg"
+                            >
+                                Iniciar sesión
+                            </button>
+                        </form>
+                        <div class="mt-4 flex justify-center gap-4">
+                            <button onclick="openModal('reservations-modal')" class="text-blue-500 hover:text-blue-700 font-semibold text-sm">
+                                Ver mis reservas
+                            </button>
+                            <button onclick="openModal('my-pools-modal')" class="text-green-500 hover:text-green-700 font-semibold text-sm">
+                                Mis piscinas
+                            </button>
+                        </div>
+                        <div class="mt-8 text-center">
+                            <p class="text-gray-600">
+                                ¿No tienes cuenta? 
+                                <button onclick="switchToRegister()" class="text-blue-500 hover:text-blue-700 font-semibold">
+                                    Regístrate aquí
+                                </button>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal de Registro -->
+    <div id="register-modal" class="fullscreen-modal">
+        <div class="modal-overlay" onclick="closeModal('register-modal')"></div>
+        <div class="modal-content-full auth-bg">
+            <div class="min-h-screen flex items-center justify-center p-4">
+                <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
+                    <div class="p-8">
+                        <div class="flex justify-between items-center mb-8">
+                            <div></div>
+                            <button onclick="closeModal('register-modal')" class="text-gray-500 hover:text-gray-700 text-2xl">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="text-center mb-8">
+                            <div class="bg-blue-100 rounded-full p-4 w-16 h-16 mx-auto mb-4">
+                                <i class="fas fa-user-plus text-blue-500 text-2xl"></i>
+                            </div>
+                            <h2 class="text-3xl font-bold text-gray-800 mb-2">Crea tu cuenta</h2>
+                            <p class="text-gray-600">Únete a la comunidad de Wavo</p>
+                        </div>
+                        <form id="register-form" class="space-y-6">
+                            <div>
+                                <label for="reg-name" class="block text-gray-700 font-semibold mb-2">Nombre completo</label>
+                                <input
+                                    type="text"
+                                    id="reg-name"
+                                    name="name"
+                                    class="w-full px-4 py-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg"
+                                    placeholder="Tu nombre"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label for="reg-email" class="block text-gray-700 font-semibold mb-2">Email</label>
+                                <input
+                                    type="email"
+                                    id="reg-email"
+                                    name="email"
+                                    class="w-full px-4 py-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg"
+                                    placeholder="tu@email.com"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label for="reg-password" class="block text-gray-700 font-semibold mb-2">Contraseña</label>
+                                <input
+                                    type="password"
+                                    id="reg-password"
+                                    name="password"
+                                    class="w-full px-4 py-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg"
+                                    placeholder="••••••••"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label for="reg-confirm-password" class="block text-gray-700 font-semibold mb-2">Confirmar contraseña</label>
+                                <input
+                                    type="password"
+                                    id="reg-confirm-password"
+                                    name="confirm-password"
+                                    class="w-full px-4 py-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg"
+                                    placeholder="••••••••"
+                                    required
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                class="w-full bg-[#FF6B6B] hover:bg-[#ff5252] text-white font-semibold py-4 px-6 rounded-xl transition-all duration-300 text-lg"
+                            >
+                                Crear cuenta
+                            </button>
+                        </form>
+                        <div class="mt-4 flex justify-center gap-4">
+                            <button onclick="openModal('reservations-modal')" class="text-blue-500 hover:text-blue-700 font-semibold text-sm">
+                                Ver mis reservas
+                            </button>
+                            <button onclick="openModal('my-pools-modal')" class="text-green-500 hover:text-green-700 font-semibold text-sm">
+                                Mis piscinas
+                            </button>
+                        </div>
+                        <div class="mt-8 text-center">
+                            <p class="text-gray-600">
+                                ¿Ya tienes cuenta? 
+                                <button onclick="switchToLogin()" class="text-blue-500 hover:text-blue-700 font-semibold">
+                                    Inicia sesión
+                                </button>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal de Búsqueda de Piscinas -->
+    <div id="search-modal" class="fullscreen-modal">
+        <div class="modal-overlay" onclick="closeModal('search-modal')"></div>
+        <div class="modal-content-full search-bg">
+            <div class="min-h-screen p-4">
+                <div class="bg-white rounded-3xl shadow-2xl w-full h-full max-w-6xl mx-auto overflow-hidden flex flex-col">
+                    <div class="p-6 border-b">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-2xl font-bold text-gray-800">Buscar piscinas</h2>
+                            <button onclick="closeModal('search-modal')" class="text-gray-500 hover:text-gray-700 text-2xl">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-6">
+                        <!-- Filtros -->
+                        <div class="bg-gray-50 rounded-2xl p-6 mb-8">
+                            <h3 class="text-xl font-semibold mb-6 text-gray-800">Filtros de búsqueda</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-3">Ubicación</label>
+                                    <select id="location-filter" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" onchange="applyFilters()">
+                                        <option value="">Toda la ciudad</option>
+                                        <option value="centro">Centro</option>
+                                        <option value="norte">Barrio Norte</option>
+                                        <option value="sur">Barrio Sur</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-3">Personas</label>
+                                    <select id="people-filter" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" onchange="applyFilters()">
+                                        <option value="">Cualquier cantidad</option>
+                                        <option value="2">1-2 personas</option>
+                                        <option value="4">3-4 personas</option>
+                                        <option value="6">5+ personas</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-3">Precio máximo</label>
+                                    <select id="price-filter" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" onchange="applyFilters()">
+                                        <option value="">Cualquier precio</option>
+                                        <option value="20">Hasta €20/hora</option>
+                                        <option value="30">Hasta €30/hora</option>
+                                        <option value="50">Hasta €50/hora</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mt-6">
+                                <label class="block text-gray-700 font-medium mb-3">Extras</label>
+                                <div class="flex flex-wrap gap-3">
+                                    <button onclick="toggleExtraFilter('jacuzzi')" class="extra-filter bg-blue-100 text-blue-800 px-4 py-2 rounded-full text-sm hover:bg-blue-200 transition-colors font-medium">
+                                        Jacuzzi
+                                    </button>
+                                    <button onclick="toggleExtraFilter('barbacoa')" class="extra-filter bg-green-100 text-green-800 px-4 py-2 rounded-full text-sm hover:bg-green-200 transition-colors font-medium">
+                                        Barbacoa
+                                    </button>
+                                    <button onclick="toggleExtraFilter('sombrillas')" class="extra-filter bg-yellow-100 text-yellow-800 px-4 py-2 rounded-full text-sm hover:bg-yellow-200 transition-colors font-medium">
+                                        Sombrillas
+                                    </button>
+                                    <button onclick="toggleExtraFilter('tumbonas')" class="extra-filter bg-purple-100 text-purple-800 px-4 py-2 rounded-full text-sm hover:bg-purple-200 transition-colors font-medium">
+                                        Tumbonas
+                                    </button>
+                                </div>
+                            </div>
+                            <button onclick="resetFilters()" class="mt-6 bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300">
+                                <i class="fas fa-undo mr-2"></i>Limpiar filtros
+                            </button>
+                        </div>
+                        <!-- Resultados -->
+                        <h3 class="text-2xl font-bold mb-6 text-gray-800">Piscinas disponibles</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="pools-container">
+                            <!-- Las piscinas se cargarán aquí dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal de Implementar tu Piscina -->
+    <div id="host-modal" class="fullscreen-modal">
+        <div class="modal-overlay" onclick="closeModal('host-modal')"></div>
+        <div class="modal-content-full host-bg">
+            <div class="min-h-screen p-4">
+                <div class="bg-white rounded-3xl shadow-2xl w-full h-full max-w-4xl mx-auto overflow-hidden flex flex-col">
+                    <div class="p-6 border-b">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-2xl font-bold text-gray-800">Publica tu piscina</h2>
+                            <button onclick="closeModal('host-modal')" class="text-gray-500 hover:text-gray-700 text-2xl">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-6">
+                        <div class="text-center mb-8">
+                            <div class="bg-blue-100 rounded-full p-4 w-16 h-16 mx-auto mb-4">
+                                <i class="fas fa-swimming-pool text-blue-500 text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-800">Comparte tu piscina con la comunidad</h3>
+                            <p class="text-gray-600 mt-2">Completa la información para que otros usuarios puedan disfrutar de tu espacio</p>
+                        </div>
+                        <form id="host-form" class="space-y-8">
+                            <!-- Información básica -->
+                            <div>
+                                <h3 class="text-lg font-semibold mb-4 text-gray-800">Información básica</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-gray-700 font-medium mb-2">Título de tu piscina</label>
+                                        <input type="text" id="pool-title" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" placeholder="Ej: Piscina familiar con jacuzzi" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-medium mb-2">Precio por hora (€)</label>
+                                        <input type="number" id="pool-price" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" placeholder="25" min="1" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Descripción -->
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Descripción</label>
+                                <textarea id="pool-description" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" rows="4" placeholder="Describe tu piscina, sus características y qué hace especial tu espacio..." required></textarea>
+                            </div>
+                            <!-- Características -->
+                            <div>
+                                <h3 class="text-lg font-semibold mb-4 text-gray-800">Características</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-gray-700 font-medium mb-2">Dimensiones (m)</label>
+                                        <input type="text" id="pool-dimensions" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" placeholder="8x4" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-medium mb-2">Capacidad</label>
+                                        <select id="pool-capacity" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" required>
+                                            <option value="">Seleccionar</option>
+                                            <option value="2">1-2 personas</option>
+                                            <option value="4">3-4 personas</option>
+                                            <option value="6">5-6 personas</option>
+                                            <option value="8">7+ personas</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-medium mb-2">Tipo de piscina</label>
+                                        <select id="pool-type" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" required>
+                                            <option value="">Seleccionar</option>
+                                            <option value="rectangular">Rectangular</option>
+                                            <option value="circular">Circular</option>
+                                            <option value="ovalada">Ovalada</option>
+                                            <option value="infinita">Infinita</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Extras -->
+                            <div>
+                                <h3 class="text-lg font-semibold mb-4 text-gray-800">Extras disponibles</h3>
+                                <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                                    <label class="flex items-center p-3 bg-gray-50 rounded-xl hover:bg-gray-100 cursor-pointer">
+                                        <input type="checkbox" id="extra-jacuzzi" class="rounded text-blue-500 w-5 h-5">
+                                        <span class="ml-3 text-gray-700 font-medium">Jacuzzi</span>
+                                    </label>
+                                    <label class="flex items-center p-3 bg-gray-50 rounded-xl hover:bg-gray-100 cursor-pointer">
+                                        <input type="checkbox" id="extra-barbacoa" class="rounded text-blue-500 w-5 h-5">
+                                        <span class="ml-3 text-gray-700 font-medium">Barbacoa</span>
+                                    </label>
+                                    <label class="flex items-center p-3 bg-gray-50 rounded-xl hover:bg-gray-100 cursor-pointer">
+                                        <input type="checkbox" id="extra-sombrillas" class="rounded text-blue-500 w-5 h-5">
+                                        <span class="ml-3 text-gray-700 font-medium">Sombrillas</span>
+                                    </label>
+                                    <label class="flex items-center p-3 bg-gray-50 rounded-xl hover:bg-gray-100 cursor-pointer">
+                                        <input type="checkbox" id="extra-tumbonas" class="rounded text-blue-500 w-5 h-5">
+                                        <span class="ml-3 text-gray-700 font-medium">Tumbonas</span>
+                                    </label>
+                                    <label class="flex items-center p-3 bg-gray-50 rounded-xl hover:bg-gray-100 cursor-pointer">
+                                        <input type="checkbox" id="extra-duchas" class="rounded text-blue-500 w-5 h-5">
+                                        <span class="ml-3 text-gray-700 font-medium">Duchas</span>
+                                    </label>
+                                    <label class="flex items-center p-3 bg-gray-50 rounded-xl hover:bg-gray-100 cursor-pointer">
+                                        <input type="checkbox" id="extra-wc" class="rounded text-blue-500 w-5 h-5">
+                                        <span class="ml-3 text-gray-700 font-medium">WC</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <!-- Disponibilidad -->
+                            <div>
+                                <h3 class="text-lg font-semibold mb-4 text-gray-800">Disponibilidad</h3>
+                                <div class="bg-gray-50 rounded-xl p-6">
+                                    <p class="text-gray-600 mb-4">Selecciona los días de la semana y establece los horarios para cada día.</p>
+                                    
+                                    <!-- Días de la semana -->
+                                    <div class="flex flex-wrap gap-2 mb-6">
+                                        <button type="button" class="day-btn bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg" data-day="lunes">Lunes</button>
+                                        <button type="button" class="day-btn bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg" data-day="martes">Martes</button>
+                                        <button type="button" class="day-btn bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg" data-day="miercoles">Miércoles</button>
+                                        <button type="button" class="day-btn bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg" data-day="jueves">Jueves</button>
+                                        <button type="button" class="day-btn bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg" data-day="viernes">Viernes</button>
+                                        <button type="button" class="day-btn bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg" data-day="sabado">Sábado</button>
+                                        <button type="button" class="day-btn bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg" data-day="domingo">Domingo</button>
+                                    </div>
+                                    
+                                    <!-- Selector de horarios -->
+                                    <div id="time-selector" class="hidden">
+                                        <h4 class="font-medium mb-3">Selecciona horario para <span id="selected-day" class="font-semibold"></span>:</h4>
+                                        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 mb-4" id="time-slots-container">
+                                            <!-- Los slots de tiempo se generarán aquí -->
+                                        </div>
+                                        <div class="flex items-center text-sm text-gray-600 mb-4">
+                                            <div class="flex items-center mr-4">
+                                                <div class="w-4 h-4 bg-green-500 rounded mr-2"></div>
+                                                <span>Disponible</span>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <div class="w-4 h-4 bg-red-500 rounded mr-2"></div>
+                                                <span>No disponible</span>
+                                            </div>
+                                        </div>
+                                        <button type="button" id="clear-day-schedule" class="text-red-500 hover:text-red-700 text-sm font-medium">
+                                            <i class="fas fa-trash mr-1"></i>Limpiar horario de este día
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- Resumen de disponibilidad -->
+                                    <div class="mt-6">
+                                        <h4 class="font-medium mb-3">Resumen de disponibilidad:</h4>
+                                        <div id="availability-summary" class="text-gray-600">
+                                            No se ha establecido disponibilidad aún.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Términos -->
+                            <div class="border-t pt-6">
+                                <label class="flex items-start">
+                                    <input type="checkbox" id="terms-accept" class="rounded text-blue-500 mt-1 w-5 h-5" required>
+                                    <span class="ml-3 text-gray-700">Acepto los <a href="#" class="text-blue-500 hover:underline">Términos y Condiciones</a> y la <a href="#" class="text-blue-500 hover:underline">Política de Privacidad</a></span>
+                                </label>
+                            </div>
+                            <!-- Botón de envío -->
+                            <button type="submit" class="w-full bg-[#FF6B6B] hover:bg-[#ff5252] text-white font-semibold py-4 px-6 rounded-xl transition-all duration-300 text-lg">
+                                Publicar mi piscina
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal de Detalles de Piscina -->
+    <div id="pool-detail-modal" class="fullscreen-modal">
+        <div class="modal-overlay" onclick="closeModal('pool-detail-modal')"></div>
+        <div class="modal-content-full detail-bg">
+            <div class="min-h-screen p-4">
+                <div class="bg-white rounded-3xl shadow-2xl w-full h-full max-w-4xl mx-auto overflow-hidden flex flex-col">
+                    <div class="p-6 border-b">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-2xl font-bold text-gray-800" id="detail-title">Detalles de la piscina</h2>
+                            <button onclick="closeModal('pool-detail-modal')" class="text-gray-500 hover:text-gray-700 text-2xl">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-6">
+                        <div id="pool-detail-content">
+                            <!-- Los detalles se cargarán aquí dinámicamente -->
+                        </div>
+                        <div class="mt-8 flex gap-4">
+                            <button onclick="openReservationForm()" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-300 text-lg">
+                                Reservar esta piscina
+                            </button>
+                            <!-- Botón de Editar (inicialmente oculto) -->
+                            <button id="edit-pool-btn" onclick="openEditPoolForm()" class="hidden flex-1 bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-300 text-lg">
+                                <i class="fas fa-edit mr-2"></i>Editar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal de Reserva -->
+    <div id="reservation-modal" class="fullscreen-modal">
+        <div class="modal-overlay" onclick="closeModal('reservation-modal')"></div>
+        <div class="modal-content-full reservation-bg">
+            <div class="min-h-screen p-4">
+                <div class="bg-white rounded-3xl shadow-2xl w-full h-full max-w-md mx-auto overflow-hidden flex flex-col">
+                    <div class="p-6 border-b">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-2xl font-bold text-gray-800">Reservar piscina</h2>
+                            <button onclick="closeModal('reservation-modal')" class="text-gray-500 hover:text-gray-700 text-2xl">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-6">
+                        <form id="reservation-form" class="space-y-6">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Fecha</label>
+                                <input type="date" id="reservation-date" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Hora de inicio</label>
+                                <input type="time" id="reservation-start-time" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Duración (horas)</label>
+                                <select id="reservation-duration" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" required>
+                                    <option value="1">1 hora</option>
+                                    <option value="2">2 horas</option>
+                                    <option value="3">3 horas</option>
+                                    <option value="4">4 horas</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Número de personas</label>
+                                <input type="number" id="reservation-people" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" min="1" required>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-xl">
+                                <p class="text-gray-800 font-semibold text-lg">Total a pagar: <span id="reservation-total">€0</span></p>
+                            </div>
+                            <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-300 text-lg">
+                                Confirmar reserva
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal de Comentarios (solo para Alex) -->
+    <div id="comments-modal" class="fullscreen-modal">
+        <div class="modal-overlay" onclick="closeModal('comments-modal')"></div>
+        <div class="modal-content-full admin-bg">
+            <div class="min-h-screen p-4">
+                <div class="bg-white rounded-3xl shadow-2xl w-full h-full max-w-4xl mx-auto overflow-hidden flex flex-col">
+                    <div class="p-6 border-b">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-2xl font-bold text-gray-800">Comentarios de usuarios</h2>
+                            <button onclick="closeModal('comments-modal')" class="text-gray-500 hover:text-gray-700 text-2xl">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-6">
+                        <div class="mb-8">
+                            <h3 class="text-xl font-semibold text-gray-800 mb-4">Comentarios recientes</h3>
+                            <div id="comments-container" class="space-y-4">
+                                <!-- Los comentarios se cargarán aquí dinámicamente -->
+                            </div>
+                        </div>
+                        <div class="border-t pt-6">
+                            <h3 class="text-xl font-semibold text-gray-800 mb-4">Agregar nuevo comentario</h3>
+                            <form id="add-comment-form" class="space-y-4">
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Nombre del usuario</label>
+                                    <input type="text" id="comment-user" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Nombre del usuario" required>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Comentario</label>
+                                    <textarea id="comment-text" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent" rows="3" placeholder="Escribe el comentario..." required></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">Calificación</label>
+                                    <select id="comment-rating" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                        <option value="5">5 estrellas</option>
+                                        <option value="4">4 estrellas</option>
+                                        <option value="3">3 estrellas</option>
+                                        <option value="2">2 estrellas</option>
+                                        <option value="1">1 estrella</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-xl transition-all">
+                                    Agregar comentario
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal de Reservas -->
+    <div id="reservations-modal" class="fullscreen-modal">
+        <div class="modal-overlay" onclick="closeModal('reservations-modal')"></div>
+        <div class="modal-content-full reservations-bg">
+            <div class="min-h-screen p-4">
+                <div class="bg-white rounded-3xl shadow-2xl w-full h-full max-w-6xl mx-auto overflow-hidden flex flex-col">
+                    <div class="p-6 border-b">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-2xl font-bold text-gray-800">Mis Reservas</h2>
+                            <button onclick="closeModal('reservations-modal')" class="text-gray-500 hover:text-gray-700 text-2xl">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-6">
+                        <div class="flex justify-center mb-8">
+                            <div class="bg-blue-100 rounded-full p-4 w-16 h-16 mx-auto mb-4">
+                                <i class="fas fa-calendar-check text-blue-500 text-2xl"></i>
+                            </div>
+                        </div>
+                        <div class="text-center mb-8">
+                            <h3 class="text-xl font-bold text-gray-800">Hola, <span id="user-name-display">Usuario</span></h3>
+                            <p class="text-gray-600">Aquí puedes ver tus reservas y las reservas de tus piscinas</p>
+                        </div>
+                        <div class="flex justify-center mb-8">
+                            <div class="bg-white rounded-full p-1 shadow-lg">
+                                <button id="my-reservations-tab" class="px-6 py-3 rounded-full font-semibold transition-all tab-active" onclick="switchReservationsTab('my-reservations')">
+                                    Mis Reservas
+                                </button>
+                                <button id="my-pools-reservations-tab" class="px-6 py-3 rounded-full font-semibold transition-all tab-inactive" onclick="switchReservationsTab('my-pools-reservations')">
+                                    Reservas de mis piscinas
+                                </button>
+                            </div>
+                        </div>
+                        <div id="my-reservations-content" class="max-w-4xl mx-auto">
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">Reservas que he hecho</h3>
+                            <div id="reservations-by-me-container" class="space-y-4">
+                                <!-- Las reservas del usuario se cargarán aquí dinámicamente -->
+                                <p class="text-gray-500 text-center py-4">Cargando reservas...</p>
+                            </div>
+                        </div>
+                        <div id="my-pools-reservations-content" class="max-w-4xl mx-auto hidden">
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">Reservas en mis piscinas</h3>
+                            <div id="reservations-to-me-container" class="space-y-4">
+                                <!-- Las reservas a las piscinas del usuario se cargarán aquí dinámicamente -->
+                                <p class="text-gray-500 text-center py-4">Cargando reservas...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+     <!-- Modal de Mis Piscinas -->
+    <div id="my-pools-modal" class="fullscreen-modal">
+        <div class="modal-overlay" onclick="closeModal('my-pools-modal')"></div>
+        <div class="modal-content-full my-pools-bg">
+            <div class="min-h-screen p-4">
+                <div class="bg-white rounded-3xl shadow-2xl w-full h-full max-w-6xl mx-auto overflow-hidden flex flex-col">
+                    <div class="p-6 border-b">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-2xl font-bold text-gray-800">Mis Piscinas</h2>
+                            <button onclick="closeModal('my-pools-modal')" class="text-gray-500 hover:text-gray-700 text-2xl">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-6">
+                        <div class="flex justify-center mb-8">
+                            <div class="bg-green-100 rounded-full p-4 w-16 h-16 mx-auto mb-4">
+                                <i class="fas fa-swimming-pool text-green-500 text-2xl"></i>
+                            </div>
+                        </div>
+                        <div class="text-center mb-8">
+                            <h3 class="text-xl font-bold text-gray-800">Hola, <span id="my-pools-user-name">Usuario</span></h3>
+                            <p class="text-gray-600">Aquí puedes ver y gestionar tus piscinas</p>
+                        </div>
+                         <div class="mb-8 text-center">
+                            <button onclick="openModal('host-modal')" class="bg-[#FF6B6B] hover:bg-[#ff5252] text-white font-semibold py-3 px-6 rounded-xl transition-all">
+                                <i class="fas fa-plus mr-2"></i>Añadir Nueva Piscina
+                            </button>
+                        </div>
+                        <div id="user-pools-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Las piscinas del usuario se cargarán aquí dinámicamente -->
+                            <p class="col-span-full text-gray-500 text-center py-4">Cargando tus piscinas...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal de Edición de Piscina -->
+    <div id="edit-pool-modal" class="fullscreen-modal">
+        <div class="modal-overlay" onclick="closeModal('edit-pool-modal')"></div>
+        <div class="modal-content-full edit-bg">
+            <div class="min-h-screen p-4">
+                <div class="bg-white rounded-3xl shadow-2xl w-full h-full max-w-4xl mx-auto overflow-hidden flex flex-col">
+                    <div class="p-6 border-b">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-2xl font-bold text-gray-800">Editar Piscina</h2>
+                            <button onclick="closeModal('edit-pool-modal')" class="text-gray-500 hover:text-gray-700 text-2xl">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-6">
+                        <form id="edit-pool-form" class="space-y-8">
+                            <input type="hidden" id="edit-pool-id">
+                            <!-- Información básica -->
+                            <div>
+                                <h3 class="text-lg font-semibold mb-4 text-gray-800">Información básica</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-gray-700 font-medium mb-2">Título de tu piscina</label>
+                                        <input type="text" id="edit-pool-title" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" placeholder="Ej: Piscina familiar con jacuzzi" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-medium mb-2">Precio por hora (€)</label>
+                                        <input type="number" id="edit-pool-price" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" placeholder="25" min="1" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Descripción -->
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Descripción</label>
+                                <textarea id="edit-pool-description" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" rows="4" placeholder="Describe tu piscina, sus características y qué hace especial tu espacio..." required></textarea>
+                            </div>
+                            <!-- Características -->
+                            <div>
+                                <h3 class="text-lg font-semibold mb-4 text-gray-800">Características</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-gray-700 font-medium mb-2">Dimensiones (m)</label>
+                                        <input type="text" id="edit-pool-dimensions" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" placeholder="8x4" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-medium mb-2">Capacidad</label>
+                                        <select id="edit-pool-capacity" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" required>
+                                            <option value="">Seleccionar</option>
+                                            <option value="2">1-2 personas</option>
+                                            <option value="4">3-4 personas</option>
+                                            <option value="6">5-6 personas</option>
+                                            <option value="8">7+ personas</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-gray-700 font-medium mb-2">Tipo de piscina</label>
+                                        <select id="edit-pool-type" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg" required>
+                                            <option value="">Seleccionar</option>
+                                            <option value="rectangular">Rectangular</option>
+                                            <option value="circular">Circular</option>
+                                            <option value="ovalada">Ovalada</option>
+                                            <option value="infinita">Infinita</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Extras -->
+                            <div>
+                                <h3 class="text-lg font-semibold mb-4 text-gray-800">Extras disponibles</h3>
+                                <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                                    <label class="flex items-center p-3 bg-gray-50 rounded-xl hover:bg-gray-100 cursor-pointer">
+                                        <input type="checkbox" id="edit-extra-jacuzzi" class="rounded text-blue-500 w-5 h-5">
+                                        <span class="ml-3 text-gray-700 font-medium">Jacuzzi</span>
+                                    </label>
+                                    <label class="flex items-center p-3 bg-gray-50 rounded-xl hover:bg-gray-100 cursor-pointer">
+                                        <input type="checkbox" id="edit-extra-barbacoa" class="rounded text-blue-500 w-5 h-5">
+                                        <span class="ml-3 text-gray-700 font-medium">Barbacoa</span>
+                                    </label>
+                                    <label class="flex items-center p-3 bg-gray-50 rounded-xl hover:bg-gray-100 cursor-pointer">
+                                        <input type="checkbox" id="edit-extra-sombrillas" class="rounded text-blue-500 w-5 h-5">
+                                        <span class="ml-3 text-gray-700 font-medium">Sombrillas</span>
+                                    </label>
+                                    <label class="flex items-center p-3 bg-gray-50 rounded-xl hover:bg-gray-100 cursor-pointer">
+                                        <input type="checkbox" id="edit-extra-tumbonas" class="rounded text-blue-500 w-5 h-5">
+                                        <span class="ml-3 text-gray-700 font-medium">Tumbonas</span>
+                                    </label>
+                                    <label class="flex items-center p-3 bg-gray-50 rounded-xl hover:bg-gray-100 cursor-pointer">
+                                        <input type="checkbox" id="edit-extra-duchas" class="rounded text-blue-500 w-5 h-5">
+                                        <span class="ml-3 text-gray-700 font-medium">Duchas</span>
+                                    </label>
+                                    <label class="flex items-center p-3 bg-gray-50 rounded-xl hover:bg-gray-100 cursor-pointer">
+                                        <input type="checkbox" id="edit-extra-wc" class="rounded text-blue-500 w-5 h-5">
+                                        <span class="ml-3 text-gray-700 font-medium">WC</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <!-- Disponibilidad -->
+                            <div>
+                                <h3 class="text-lg font-semibold mb-4 text-gray-800">Disponibilidad</h3>
+                                <div class="bg-gray-50 rounded-xl p-6">
+                                    <p class="text-gray-600 mb-4">Selecciona los días de la semana y establece los horarios para cada día.</p>
+                                    
+                                    <!-- Días de la semana -->
+                                    <div class="flex flex-wrap gap-2 mb-6">
+                                        <button type="button" class="day-btn bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg" data-day="lunes">Lunes</button>
+                                        <button type="button" class="day-btn bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg" data-day="martes">Martes</button>
+                                        <button type="button" class="day-btn bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg" data-day="miercoles">Miércoles</button>
+                                        <button type="button" class="day-btn bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg" data-day="jueves">Jueves</button>
+                                        <button type="button" class="day-btn bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg" data-day="viernes">Viernes</button>
+                                        <button type="button" class="day-btn bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg" data-day="sabado">Sábado</button>
+                                        <button type="button" class="day-btn bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg" data-day="domingo">Domingo</button>
+                                    </div>
+                                    
+                                    <!-- Selector de horarios -->
+                                    <div id="edit-time-selector" class="hidden">
+                                        <h4 class="font-medium mb-3">Selecciona horario para <span id="edit-selected-day" class="font-semibold"></span>:</h4>
+                                        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 mb-4" id="edit-time-slots-container">
+                                            <!-- Los slots de tiempo se generarán aquí -->
+                                        </div>
+                                        <div class="flex items-center text-sm text-gray-600 mb-4">
+                                            <div class="flex items-center mr-4">
+                                                <div class="w-4 h-4 bg-green-500 rounded mr-2"></div>
+                                                <span>Disponible</span>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <div class="w-4 h-4 bg-red-500 rounded mr-2"></div>
+                                                <span>No disponible</span>
+                                            </div>
+                                        </div>
+                                        <button type="button" id="edit-clear-day-schedule" class="text-red-500 hover:text-red-700 text-sm font-medium">
+                                            <i class="fas fa-trash mr-1"></i>Limpiar horario de este día
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- Resumen de disponibilidad -->
+                                    <div class="mt-6">
+                                        <h4 class="font-medium mb-3">Resumen de disponibilidad:</h4>
+                                        <div id="edit-availability-summary" class="text-gray-600">
+                                            No se ha establecido disponibilidad aún.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Botón de envío -->
+                            <button type="submit" class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-300 text-lg">
+                                Guardar Cambios
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script>
+      // --- CONFIGURACIÓN DE FIREBASE ---
+      const firebaseConfig = {
+        apiKey: "AIzaSyBhPL6TR1KLJNj_zm5pbFYBYMslGDbm4wE",
+        authDomain: "wavo-293c9.firebaseapp.com",
+        databaseURL: "https://wavo-293c9-default-rtdb.firebaseio.com",
+        projectId: "wavo-293c9",
+        storageBucket: "wavo-293c9.firebasestorage.app",
+        messagingSenderId: "1043615132338",
+        appId: "1:1043615132338:web:342863df0da469cecef7ab"
+      };
+      // Inicializar Firebase
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.database();
+      // --- VARIABLES GLOBALES ---
+      let currentUser = null;
+      let currentPool = null;
+      let currentPoolKey = null; // Para almacenar la clave de la piscina actual en edición
+      let currentFilters = {
+        location: '',
+        people: '',
+        price: '',
+        extras: []
+      };
+      // Disponibilidad para nueva piscina
+      let newPoolAvailability = {};
+      // Disponibilidad para edición de piscina
+      let editPoolAvailability = {};
+      // Día seleccionado actualmente
+      let selectedDay = null;
+      // --- FUNCIONES DE NAVEGACIÓN DE MODALES ---
+      function openModal(modalId) {
+        document.getElementById(modalId).classList.add('active');
+        if (modalId === 'search-modal') {
+          loadPools(); // Cargar piscinas desde Firebase
+        }
+        if (modalId === 'comments-modal' && currentUser && currentUser.email === 'alexzamoraolleta@gmail.com') {
+          loadComments(); // Cargar comentarios desde Firebase
+        }
+        if (modalId === 'reservations-modal' && currentUser) {
+          document.getElementById('user-name-display').textContent = currentUser.name || 'Usuario';
+          loadReservationsByMe();
+          loadReservationsToMe();
+        }
+         if (modalId === 'my-pools-modal' && currentUser) {
+          document.getElementById('my-pools-user-name').textContent = currentUser.name || 'Usuario';
+          loadUserPools(); // Cargar piscinas del usuario
+        }
+      }
+      function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+      }
+      function switchToRegister() {
+        closeModal('login-modal');
+        openModal('register-modal');
+      }
+      function switchToLogin() {
+        closeModal('register-modal');
+        openModal('login-modal');
+      }
+      // --- FUNCIONES DE FILTROS ---
+      function toggleExtraFilter(extra) {
+        const button = event.target;
+        const isActive = currentFilters.extras.includes(extra);
+        if (isActive) {
+          currentFilters.extras = currentFilters.extras.filter(e => e !== extra);
+          button.classList.remove('filter-active');
+        } else {
+          currentFilters.extras.push(extra);
+          button.classList.add('filter-active');
+        }
+        applyFilters();
+      }
+      function applyFilters() {
+        currentFilters.location = document.getElementById('location-filter').value;
+        currentFilters.people = document.getElementById('people-filter').value;
+        currentFilters.price = document.getElementById('price-filter').value;
+        loadPools(); // Recargar con filtros aplicados
+      }
+      function resetFilters() {
+        currentFilters = { location: '', people: '', price: '', extras: [] };
+        document.getElementById('location-filter').value = '';
+        document.getElementById('people-filter').value = '';
+        document.getElementById('price-filter').value = '';
+        document.querySelectorAll('.extra-filter').forEach(button => button.classList.remove('filter-active'));
+        loadPools(); // Recargar sin filtros
+      }
+      // --- FUNCIONES DE DISPONIBILIDAD ---
+      // Funciones para nueva piscina
+      function selectDay(day) {
+        selectedDay = day;
+        document.getElementById('selected-day').textContent = day.charAt(0).toUpperCase() + day.slice(1);
+        document.getElementById('time-selector').classList.remove('hidden');
+        generateTimeSlots('time-slots-container', newPoolAvailability[day] || {});
+      }
+      function generateTimeSlots(containerId, dayAvailability) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+        // Generar slots de 8:00 a 20:00 en intervalos de 2 horas
+        for (let hour = 8; hour <= 18; hour += 2) {
+          const timeSlot = document.createElement('div');
+          const timeKey = `${hour.toString().padStart(2, '0')}:00`;
+          
+          timeSlot.className = 'time-slot p-2 rounded-lg text-center text-sm font-medium';
+          timeSlot.textContent = `${timeKey}-${(hour + 2).toString().padStart(2, '0')}:00`;
+          timeSlot.dataset.time = timeKey;
+          
+          // Determinar estado inicial
+          if (dayAvailability[timeKey] === false) {
+            timeSlot.classList.add('unavailable');
+          } else if (dayAvailability[timeKey] === true) {
+            timeSlot.classList.add('available');
+          } else {
+            // Por defecto, no disponible
+            timeSlot.classList.add('unavailable');
+          }
+          
+          // Agregar evento de clic
+          timeSlot.addEventListener('click', function() {
+            toggleTimeSlot(this, containerId.includes('edit') ? 'edit' : 'new');
+          });
+          
+          container.appendChild(timeSlot);
+        }
+      }
+      function toggleTimeSlot(element, mode) {
+        const timeKey = element.dataset.time;
+        if (mode === 'edit') {
+          if (!editPoolAvailability[selectedDay]) {
+            editPoolAvailability[selectedDay] = {};
+          }
+          if (element.classList.contains('available')) {
+            element.classList.remove('available');
+            element.classList.add('unavailable');
+            editPoolAvailability[selectedDay][timeKey] = false;
+          } else {
+            element.classList.remove('unavailable');
+            element.classList.add('available');
+            editPoolAvailability[selectedDay][timeKey] = true;
+          }
+          updateAvailabilitySummary('edit-availability-summary', editPoolAvailability);
+        } else {
+          if (!newPoolAvailability[selectedDay]) {
+            newPoolAvailability[selectedDay] = {};
+          }
+          if (element.classList.contains('available')) {
+            element.classList.remove('available');
+            element.classList.add('unavailable');
+            newPoolAvailability[selectedDay][timeKey] = false;
+          } else {
+            element.classList.remove('unavailable');
+            element.classList.add('available');
+            newPoolAvailability[selectedDay][timeKey] = true;
+          }
+          updateAvailabilitySummary('availability-summary', newPoolAvailability);
+        }
+      }
+      function clearDaySchedule(mode) {
+        if (!selectedDay) return;
+        if (mode === 'edit') {
+          editPoolAvailability[selectedDay] = {};
+          generateTimeSlots('edit-time-slots-container', {});
+          updateAvailabilitySummary('edit-availability-summary', editPoolAvailability);
+        } else {
+          newPoolAvailability[selectedDay] = {};
+          generateTimeSlots('time-slots-container', {});
+          updateAvailabilitySummary('availability-summary', newPoolAvailability);
+        }
+      }
+      function updateAvailabilitySummary(summaryId, availability) {
+        const summaryElement = document.getElementById(summaryId);
+        const days = Object.keys(availability).filter(day => Object.keys(availability[day]).length > 0);
+        if (days.length === 0) {
+          summaryElement.innerHTML = 'No se ha establecido disponibilidad aún.';
+          return;
+        }
+        let html = '<div class="space-y-2">';
+        days.forEach(day => {
+          const times = Object.keys(availability[day])
+            .filter(time => availability[day][time] === true)
+            .map(time => `${time}-${(parseInt(time.split(':')[0]) + 2).toString().padStart(2, '0')}:00`)
+            .join(', ');
+          if (times) {
+            html += `<div><span class="font-semibold">${day.charAt(0).toUpperCase() + day.slice(1)}:</span> ${times}</div>`;
+          }
+        });
+        html += '</div>';
+        summaryElement.innerHTML = html;
+      }
+      // --- FUNCIONES DE CARGA DE DATOS DESDE FIREBASE ---
+      function loadPools() {
+        const container = document.getElementById('pools-container');
+        container.innerHTML = '<p class="col-span-full text-center py-8">Cargando piscinas...</p>';
+        // Referencia a la lista de piscinas en Firebase
+        const poolsRef = db.ref('pools');
+        // Escuchar cambios en tiempo real (opcional, pero útil)
+        poolsRef.once('value')
+          .then((snapshot) => {
+            container.innerHTML = ''; // Limpiar mensaje de carga
+            const data = snapshot.val();
+            const poolsArray = data ? Object.entries(data).map(([key, value]) => ({ key, ...value })) : [];
+            // Aplicar filtros localmente (como antes)
+            let filteredPools = [...poolsArray];
+            if (currentFilters.location) {
+              filteredPools = filteredPools.filter(pool => pool.location === currentFilters.location);
+            }
+            if (currentFilters.people) {
+              const minPeople = parseInt(currentFilters.people);
+              filteredPools = filteredPools.filter(pool => pool.capacity >= minPeople);
+            }
+            if (currentFilters.price) {
+              const maxPrice = parseInt(currentFilters.price);
+              filteredPools = filteredPools.filter(pool => pool.price <= maxPrice);
+            }
+            if (currentFilters.extras.length > 0) {
+              filteredPools = filteredPools.filter(pool =>
+                currentFilters.extras.every(extra => pool.extras && pool.extras.includes(extra))
+              );
+            }
+            if (filteredPools.length === 0) {
+               container.innerHTML = `
+                    <div class="col-span-full text-center py-16">
+                        <div class="bg-gray-100 rounded-full p-6 w-24 h-24 mx-auto mb-6">
+                            <i class="fas fa-swimming-pool text-gray-400 text-3xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-700 mb-4">No se encontraron piscinas</h3>
+                        <p class="text-gray-500 text-lg mb-6">No hay piscinas que coincidan con tus filtros seleccionados</p>
+                        <button onclick="resetFilters()" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-xl transition-all">
+                            Limpiar filtros
+                        </button>
+                    </div>
+                `;
+              return;
+            }
+            filteredPools.forEach(pool => {
+              const poolElement = createPoolCard(pool);
+              container.appendChild(poolElement);
+            });
+          })
+          .catch((error) => {
+            console.error("Error cargando piscinas:", error);
+            container.innerHTML = '<p class="col-span-full text-center py-8 text-red-500">Error al cargar las piscinas. Inténtalo más tarde.</p>';
+          });
+      }
+      // Nueva función para cargar piscinas del usuario
+      function loadUserPools() {
+        const container = document.getElementById('user-pools-container');
+        container.innerHTML = '<p class="col-span-full text-center py-8">Cargando tus piscinas...</p>';
+        if (!currentUser || !currentUser.email) {
+          container.innerHTML = '<p class="col-span-full text-center py-8 text-red-500">Debes iniciar sesión para ver tus piscinas.</p>';
+          return;
+        }
+        const poolsRef = db.ref('pools');
+        poolsRef.orderByChild('userEmail').equalTo(currentUser.email).once('value')
+          .then((snapshot) => {
+            container.innerHTML = ''; // Limpiar mensaje de carga
+            const data = snapshot.val();
+            const userPoolsArray = data ? Object.entries(data).map(([key, value]) => ({ key, ...value })) : [];
+            if (userPoolsArray.length === 0) {
+               container.innerHTML = `
+                    <div class="col-span-full text-center py-16">
+                        <div class="bg-gray-100 rounded-full p-6 w-24 h-24 mx-auto mb-6">
+                            <i class="fas fa-swimming-pool text-gray-400 text-3xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-700 mb-4">No tienes piscinas aún</h3>
+                        <p class="text-gray-500 text-lg mb-6">Parece que aún no has publicado ninguna piscina.</p>
+                        <button onclick="openModal('host-modal'); closeModal('my-pools-modal');" class="bg-[#FF6B6B] hover:bg-[#ff5252] text-white font-semibold py-3 px-6 rounded-xl transition-all">
+                            ¡Publica tu primera piscina!
+                        </button>
+                    </div>
+                `;
+              return;
+            }
+            userPoolsArray.forEach(pool => {
+              const poolElement = createPoolCard(pool, true); // true indica que es del usuario
+              container.appendChild(poolElement);
+            });
+          })
+          .catch((error) => {
+            console.error("Error cargando piscinas del usuario:", error);
+            container.innerHTML = '<p class="col-span-full text-center py-8 text-red-500">Error al cargar tus piscinas. Inténtalo más tarde.</p>';
+          });
+      }
+      function loadComments() {
+        const container = document.getElementById('comments-container');
+        container.innerHTML = '<p class="text-gray-500 text-center py-4">Cargando comentarios...</p>';
+        const commentsRef = db.ref('comments');
+        commentsRef.once('value')
+          .then((snapshot) => {
+            container.innerHTML = '';
+            const data = snapshot.val();
+            const commentsArray = data ? Object.values(data).sort((a, b) => b.id - a.id) : []; // Ordenar por ID descendente
+            if (commentsArray.length === 0) {
+              container.innerHTML = '<p class="text-gray-500 text-center py-4">No hay comentarios aún.</p>';
+              return;
+            }
+            commentsArray.forEach(comment => {
+              const commentElement = document.createElement('div');
+              commentElement.className = 'bg-gray-50 p-4 rounded-xl';
+              commentElement.innerHTML = `
+                <div class="flex justify-between items-start mb-2">
+                  <h4 class="font-semibold text-gray-800">${comment.user}</h4>
+                  <div class="flex items-center">
+                    <i class="fas fa-star text-yellow-500 mr-1"></i>
+                    <span>${comment.rating}</span>
+                  </div>
+                </div>
+                <p class="text-gray-600 mb-2">${comment.text}</p>
+                <p class="text-gray-400 text-sm">${comment.date}</p>
+              `;
+              container.appendChild(commentElement);
+            });
+          })
+          .catch((error) => {
+            console.error("Error cargando comentarios:", error);
+            container.innerHTML = '<p class="text-gray-500 text-center py-4 text-red-500">Error al cargar los comentarios.</p>';
+          });
+      }
+      function loadReservationsByMe() {
+        const container = document.getElementById('reservations-by-me-container');
+        container.innerHTML = '<p class="text-gray-500 text-center py-4">Cargando tus reservas...</p>';
+        if (!currentUser || !currentUser.email) {
+          container.innerHTML = '<p class="text-gray-500 text-center py-4 text-red-500">Error al cargar tus reservas. No se ha encontrado el email del usuario.</p>';
+          return;
+        }
+        const reservationsRef = db.ref('reservations');
+        reservationsRef.orderByChild('userEmail').equalTo(currentUser.email).once('value')
+          .then((snapshot) => {
+            container.innerHTML = '';
+            const data = snapshot.val();
+            const reservationsArray = data ? Object.values(data) : [];
+            if (reservationsArray.length === 0) {
+              container.innerHTML = '<p class="text-gray-500 text-center py-4">No has hecho ninguna reserva aún.</p>';
+              return;
+            }
+            reservationsArray.forEach(reservation => {
+              const reservationElement = document.createElement('div');
+              reservationElement.className = 'bg-gray-50 p-4 rounded-xl';
+              reservationElement.innerHTML = `
+                <div class="flex justify-between items-start mb-2">
+                  <h4 class="font-semibold text-gray-800">${reservation.poolTitle}</h4>
+                  <span class="text-gray-600">${reservation.date}</span>
+                </div>
+                <p class="text-gray-600 mb-1"><i class="fas fa-clock mr-2"></i>${reservation.startTime} por ${reservation.duration} horas</p>
+                <p class="text-gray-600 mb-1"><i class="fas fa-user mr-2"></i>${reservation.people} personas</p>
+                <p class="text-gray-600"><i class="fas fa-euro-sign mr-2"></i>Total: ${reservation.total}</p>
+              `;
+              container.appendChild(reservationElement);
+            });
+          })
+          .catch((error) => {
+            console.error("Error cargando reservas del usuario:", error);
+            container.innerHTML = '<p class="text-gray-500 text-center py-4 text-red-500">Error al cargar tus reservas.</p>';
+          });
+      }
+      function loadReservationsToMe() {
+        const container = document.getElementById('reservations-to-me-container');
+        container.innerHTML = '<p class="text-gray-500 text-center py-4">Cargando reservas en tus piscinas...</p>';
+        if (!currentUser || !currentUser.email) {
+          container.innerHTML = '<p class="text-gray-500 text-center py-4 text-red-500">Error al cargar las reservas. No se ha encontrado el email del usuario.</p>';
+          return;
+        }
+        // Primero, obtener las piscinas del usuario
+        const poolsRef = db.ref('pools');
+        poolsRef.orderByChild('userEmail').equalTo(currentUser.email).once('value')
+          .then((poolsSnapshot) => {
+            const poolsData = poolsSnapshot.val();
+            // Obtener las claves (IDs) de las piscinas del usuario
+            const poolKeys = poolsData ? Object.keys(poolsData) : [];
+            if (poolKeys.length === 0) {
+              container.innerHTML = '<p class="text-gray-500 text-center py-4">No tienes piscinas publicadas, por lo tanto no hay reservas.</p>';
+              return;
+            }
+            // Luego, obtener las reservas para esas piscinas
+            const reservationsRef = db.ref('reservations');
+            reservationsRef.once('value')
+              .then((reservationsSnapshot) => {
+                container.innerHTML = '';
+                const reservationsData = reservationsSnapshot.val();
+                const reservationsArray = reservationsData ? Object.values(reservationsData) : [];
+                // Filtrar reservas que sean para piscinas del usuario
+                // Ahora comparamos directamente las claves/IDs
+                const userReservations = reservationsArray.filter(reservation => 
+                  poolKeys.includes(reservation.poolId) // poolId en la reserva es la clave de la piscina
+                );
+                if (userReservations.length === 0) {
+                  container.innerHTML = '<p class="text-gray-500 text-center py-4">No hay reservas en tus piscinas aún.</p>';
+                  return;
+                }
+                userReservations.forEach(reservation => {
+                  const reservationElement = document.createElement('div');
+                  reservationElement.className = 'bg-gray-50 p-4 rounded-xl';
+                  reservationElement.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                      <h4 class="font-semibold text-gray-800">${reservation.poolTitle}</h4>
+                      <span class="text-gray-600">${reservation.date}</span>
+                    </div>
+                    <p class="text-gray-600 mb-1"><i class="fas fa-clock mr-2"></i>${reservation.startTime} por ${reservation.duration} horas</p>
+                    <p class="text-gray-600 mb-1"><i class="fas fa-user mr-2"></i>${reservation.people} personas</p>
+                    <p class="text-gray-600"><i class="fas fa-euro-sign mr-2"></i>Total: ${reservation.total}</p>
+                    <p class="text-gray-400 text-sm mt-2">Reservado por: ${reservation.userEmail || 'Usuario anónimo'}</p>
+                  `;
+                  container.appendChild(reservationElement);
+                });
+              })
+              .catch((error) => {
+                console.error("Error cargando reservas:", error);
+                container.innerHTML = '<p class="text-gray-500 text-center py-4 text-red-500">Error al cargar las reservas en tus piscinas.</p>';
+              });
+          })
+          .catch((error) => {
+            console.error("Error cargando piscinas del usuario para reservas:", error);
+            container.innerHTML = '<p class="text-gray-500 text-center py-4 text-red-500">Error al cargar las reservas en tus piscinas.</p>';
+          });
+      }
+      // --- FUNCIONES PARA CREAR ELEMENTOS HTML ---
+      // Modificada para aceptar un parámetro que indique si es del usuario
+      function createPoolCard(pool, isUserPool = false) {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer transform hover:-translate-y-1';
+        // Si es una piscina del usuario, mostrar detalles directamente o permitir edición
+        if (isUserPool) {
+            card.onclick = () => {
+                currentPool = pool;
+                currentPoolKey = pool.key;
+                // Mostrar detalles o abrir modal de edición directamente
+                showPoolDetails(pool);
+                // Opcionalmente, mostrar el botón de editar inmediatamente
+                 const editBtn = document.getElementById('edit-pool-btn');
+                 if (editBtn) {
+                     editBtn.classList.remove('hidden');
+                 }
+            };
+        } else {
+            card.onclick = () => showPoolDetails(pool);
+        }
+        // Manejar extras que pueden no estar definidos
+        const extrasHtml = pool.extras ? pool.extras.map(extra => `<span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-medium">${extra}</span>`).join('') : '';
+        card.innerHTML = `
+            <div class="relative">
+                <img src="${pool.image || 'https://via.placeholder.com/400x200?text=Imagen+no+disponible'}" alt="${pool.title}" class="w-full h-48 object-cover" onerror="this.src='https://via.placeholder.com/400x200?text=Imagen+no+disponible';">
+                <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-semibold shadow-lg">
+                    <i class="fas fa-star text-yellow-500 mr-1"></i>${pool.rating || 'N/A'}
+                </div>
+                ${isUserPool ? `<div class="absolute top-4 left-4 bg-green-500/90 backdrop-blur-sm text-white px-3 py-1 rounded-full text-xs font-semibold shadow-lg">
+                    Mía
+                </div>` : ''}
+            </div>
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-3">
+                    <h3 class="text-xl font-bold text-gray-800">${pool.title}</h3>
+                    <span class="text-lg font-bold text-[#FF6B6B]">€${pool.price}/hora</span>
+                </div>
+                <p class="text-gray-600 mb-4"><i class="fas fa-map-marker-alt mr-2"></i>Zona ${pool.location || 'N/A'}</p>
+                <div class="flex items-center mb-4">
+                    <div class="flex mr-4">
+                        <i class="fas fa-user-friends text-gray-500 mr-2"></i>
+                        <span class="text-gray-600">${pool.capacity || 0} personas</span>
+                    </div>
+                    <div class="flex">
+                        <i class="fas fa-swimming-pool text-gray-500 mr-2"></i>
+                        <span class="text-gray-600">${pool.dimensions || 'N/A'}m</span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    ${extrasHtml}
+                </div>
+            </div>
+        `;
+        return card;
+      }
+      function showPoolDetails(pool) {
+        currentPool = pool;
+        currentPoolKey = pool.key; // Guardar la clave de la piscina
+        const detailContent = document.getElementById('pool-detail-content');
+        // Manejar extras
+        const extrasHtml = pool.extras ? pool.extras.map(extra => `<span class="bg-blue-100 text-blue-800 px-4 py-2 rounded-full text-sm font-medium">${extra}</span>`).join('') : 'Ninguno';
+        
+        // Formatear disponibilidad para mostrar
+        let availabilityHtml = '';
+        if (pool.availability) {
+          const days = Object.keys(pool.availability).filter(day => Object.keys(pool.availability[day]).length > 0);
+          if (days.length > 0) {
+            availabilityHtml = '<div class="space-y-2">';
+            days.forEach(day => {
+              const times = Object.keys(pool.availability[day])
+                .filter(time => pool.availability[day][time] === true)
+                .map(time => `${time}-${(parseInt(time.split(':')[0]) + 2).toString().padStart(2, '0')}:00`)
+                .join(', ');
+              if (times) {
+                availabilityHtml += `<div><span class="font-semibold">${day.charAt(0).toUpperCase() + day.slice(1)}:</span> ${times}</div>`;
+              }
+            });
+            availabilityHtml += '</div>';
+          } else {
+            availabilityHtml = 'No se ha establecido disponibilidad.';
+          }
+        } else {
+          availabilityHtml = 'No se ha establecido disponibilidad.';
+        }
+        
+        detailContent.innerHTML = `
+            <div class="mb-8">
+                <img src="${pool.image || 'https://via.placeholder.com/800x400?text=Imagen+no+disponible'}" alt="${pool.title}" class="w-full h-80 object-cover rounded-2xl" onerror="this.src='https://via.placeholder.com/800x400?text=Imagen+no+disponible';">
+            </div>
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <h3 class="text-3xl font-bold text-gray-800 mb-2">${pool.title}</h3>
+                    <p class="text-gray-600 text-lg">${pool.description || 'Sin descripción.'}</p>
+                </div>
+                <span class="text-2xl font-bold text-[#FF6B6B]">€${pool.price}/hora</span>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-gray-50 p-4 rounded-xl text-center">
+                    <p class="text-gray-500 text-sm mb-1">Capacidad</p>
+                    <p class="font-semibold text-lg">${pool.capacity || 0} personas</p>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-xl text-center">
+                    <p class="text-gray-500 text-sm mb-1">Dimensiones</p>
+                    <p class="font-semibold text-lg">${pool.dimensions || 'N/A'}m</p>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-xl text-center">
+                    <p class="text-gray-500 text-sm mb-1">Tipo</p>
+                    <p class="font-semibold text-lg">${pool.type || 'N/A'}</p>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-xl text-center">
+                    <p class="text-gray-500 text-sm mb-1">Calificación</p>
+                    <p class="font-semibold text-lg"><i class="fas fa-star text-yellow-500 mr-1"></i>${pool.rating || 'N/A'}</p>
+                </div>
+            </div>
+            <div class="mb-8">
+                <h4 class="text-xl font-semibold text-gray-800 mb-4">Extras incluidos</h4>
+                <div class="flex flex-wrap gap-3">
+                    ${extrasHtml}
+                </div>
+            </div>
+            <div class="mb-8">
+                <h4 class="text-xl font-semibold text-gray-800 mb-4">Disponibilidad</h4>
+                <div class="bg-gray-50 p-4 rounded-xl">
+                    ${availabilityHtml}
+                </div>
+            </div>
+        `;
+        // Mostrar u ocultar botón de editar según si es del usuario
+        const editBtn = document.getElementById('edit-pool-btn');
+        if (currentUser && pool.userEmail === currentUser.email) {
+            editBtn.classList.remove('hidden');
+        } else {
+            editBtn.classList.add('hidden');
+        }
+        closeModal('search-modal');
+        closeModal('my-pools-modal'); // Cerrar también el modal de mis piscinas si se abre desde ahí
+        openModal('pool-detail-modal');
+      }
+      // --- FUNCIONES PARA RESERVAS ---
+      function openReservationForm() {
+        if (!currentPool) return;
+        closeModal('pool-detail-modal');
+        openModal('reservation-modal');
+        updateReservationTotal();
+      }
+      function updateReservationTotal() {
+        if (!currentPool) return;
+        const duration = parseInt(document.getElementById('reservation-duration').value) || 1;
+        const total = currentPool.price * duration;
+        document.getElementById('reservation-total').textContent = `€${total}`;
+      }
+      // --- FUNCIONES DE CAMBIO DE PESTAÑAS ---
+      function switchTab(tab) {
+        document.getElementById('host-tab').className = document.getElementById('host-tab').className.replace('tab-active', 'tab-inactive');
+        document.getElementById('user-tab').className = document.getElementById('user-tab').className.replace('tab-active', 'tab-inactive');
+        if (tab === 'host') {
+          document.getElementById('host-tab').className = document.getElementById('host-tab').className.replace('tab-inactive', 'tab-active');
+          document.getElementById('host-content').classList.remove('hidden');
+          document.getElementById('user-content').classList.add('hidden');
+        } else {
+          document.getElementById('user-tab').className = document.getElementById('user-tab').className.replace('tab-inactive', 'tab-active');
+          document.getElementById('user-content').classList.remove('hidden');
+          document.getElementById('host-content').classList.add('hidden');
+        }
+      }
+      function switchReservationsTab(tab) {
+        document.getElementById('my-reservations-tab').className = document.getElementById('my-reservations-tab').className.replace('tab-active', 'tab-inactive');
+        document.getElementById('my-pools-reservations-tab').className = document.getElementById('my-pools-reservations-tab').className.replace('tab-active', 'tab-inactive');
+        if (tab === 'my-reservations') {
+          document.getElementById('my-reservations-tab').className = document.getElementById('my-reservations-tab').className.replace('tab-inactive', 'tab-active');
+          document.getElementById('my-reservations-content').classList.remove('hidden');
+          document.getElementById('my-pools-reservations-content').classList.add('hidden');
+        } else {
+          document.getElementById('my-pools-reservations-tab').className = document.getElementById('my-pools-reservations-tab').className.replace('tab-inactive', 'tab-active');
+          document.getElementById('my-pools-reservations-content').classList.remove('hidden');
+          document.getElementById('my-reservations-content').classList.add('hidden');
+        }
+      }
+      // --- FUNCIONES DE EDICIÓN DE PISCINA ---
+      function openEditPoolForm() {
+        if (!currentPool || !currentPoolKey) return;
+        // Cargar datos en el formulario de edición
+        document.getElementById('edit-pool-id').value = currentPoolKey;
+        document.getElementById('edit-pool-title').value = currentPool.title || '';
+        document.getElementById('edit-pool-price').value = currentPool.price || '';
+        document.getElementById('edit-pool-description').value = currentPool.description || '';
+        document.getElementById('edit-pool-dimensions').value = currentPool.dimensions || '';
+        document.getElementById('edit-pool-capacity').value = currentPool.capacity || '';
+        document.getElementById('edit-pool-type').value = currentPool.type || '';
+        // Resetear checkboxes
+        document.getElementById('edit-extra-jacuzzi').checked = false;
+        document.getElementById('edit-extra-barbacoa').checked = false;
+        document.getElementById('edit-extra-sombrillas').checked = false;
+        document.getElementById('edit-extra-tumbonas').checked = false;
+        document.getElementById('edit-extra-duchas').checked = false;
+        document.getElementById('edit-extra-wc').checked = false;
+        // Marcar checkboxes según extras actuales
+        if (currentPool.extras && Array.isArray(currentPool.extras)) {
+            currentPool.extras.forEach(extra => {
+                const checkbox = document.getElementById(`edit-extra-${extra}`);
+                if (checkbox) checkbox.checked = true;
+            });
+        }
+        // Cargar disponibilidad
+        editPoolAvailability = currentPool.availability || {};
+        updateAvailabilitySummary('edit-availability-summary', editPoolAvailability);
+        closeModal('pool-detail-modal');
+        openModal('edit-pool-modal');
+      }
+      function editPool(event) {
+        event.preventDefault();
+        const poolKey = document.getElementById('edit-pool-id').value;
+        if (!poolKey) {
+            alert("Error: No se encontró la piscina a editar.");
+            return;
+        }
+        const title = document.getElementById('edit-pool-title').value;
+        const price = parseInt(document.getElementById('edit-pool-price').value);
+        const description = document.getElementById('edit-pool-description').value;
+        const dimensions = document.getElementById('edit-pool-dimensions').value;
+        const capacity = document.getElementById('edit-pool-capacity').value;
+        const type = document.getElementById('edit-pool-type').value;
+        // Obtener extras seleccionados
+        const extras = [];
+        if (document.getElementById('edit-extra-jacuzzi').checked) extras.push('jacuzzi');
+        if (document.getElementById('edit-extra-barbacoa').checked) extras.push('barbacoa');
+        if (document.getElementById('edit-extra-sombrillas').checked) extras.push('sombrillas');
+        if (document.getElementById('edit-extra-tumbonas').checked) extras.push('tumbonas');
+        if (document.getElementById('edit-extra-duchas').checked) extras.push('duchas');
+        if (document.getElementById('edit-extra-wc').checked) extras.push('wc');
+        // Crear objeto con datos actualizados
+        const updatedPoolData = {
+            title: title,
+            price: price,
+            description: description,
+            dimensions: dimensions,
+            capacity: capacity,
+            type: type,
+            extras: extras,
+            availability: editPoolAvailability
+            // No actualizamos campos como rating, image, location, userEmail, id
+        };
+        // Guardar cambios en Firebase
+        const poolRef = db.ref('pools/' + poolKey);
+        poolRef.update(updatedPoolData)
+            .then(() => {
+                alert(`¡La piscina "${title}" ha sido actualizada exitosamente!`);
+                closeModal('edit-pool-modal');
+                // Actualizar la piscina actual y recargar la vista de detalles
+                currentPool = { ...currentPool, ...updatedPoolData };
+                showPoolDetails(currentPool);
+                // Opcional: Recargar la lista de piscinas en "Mis Piscinas"
+                if (document.getElementById('my-pools-modal').classList.contains('active')) {
+                    loadUserPools();
+                }
+                // Opcional: Recargar la lista de piscinas en búsqueda
+                if (document.getElementById('search-modal').classList.contains('active')) {
+                    loadPools();
+                }
+            })
+            .catch((error) => {
+                console.error("Error actualizando la piscina:", error);
+                alert("Hubo un error al actualizar tu piscina. Inténtalo de nuevo.");
+            });
+      }
+      // --- MANEJAR ENVÍO DE FORMULARIOS ---
+      document.getElementById('contact-form')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        alert('¡Gracias por tu mensaje! Te contactaremos pronto.');
+        this.reset();
+      });
+      document.getElementById('auth-form')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const email = document.getElementById('auth-email').value;
+        const password = document.getElementById('auth-password').value;
+        // Verificar credenciales de Alex (simulado)
+        if (email === 'alexzamoraolleta@gmail.com' && password === 'caca') { // Considera usar autenticación real en producción
+          currentUser = { name: 'Alex', email: 'alexzamoraolleta@gmail.com', isAdmin: true };
+          alert('¡Bienvenido Alex! Has iniciado sesión como administrador.');
+          // Mostrar botones de usuario
+          document.getElementById('user-actions').classList.remove('hidden');
+          closeModal('login-modal');
+          // Mostrar comentarios si es Alex
+          setTimeout(() => {
+            openModal('comments-modal');
+          }, 500);
+          return;
+        }
+        // Verificar otros usuarios (simulado)
+        currentUser = { name: 'Usuario', email: email }; // Guardar información básica del usuario
+        // Mostrar botones de usuario
+        document.getElementById('user-actions').classList.remove('hidden');
+        alert('¡Bienvenido a Wavo!');
+        closeModal('login-modal');
+      });
+      document.getElementById('register-form')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const name = document.getElementById('reg-name').value;
+        const email = document.getElementById('reg-email').value;
+        currentUser = { name: name, email: email }; // Guardar información del usuario registrado
+        // Mostrar botones de usuario
+        document.getElementById('user-actions').classList.remove('hidden');
+        alert('¡Cuenta creada exitosamente! Bienvenido a Wavo.');
+        closeModal('register-modal');
+      });
+      document.getElementById('host-form')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const title = document.getElementById('pool-title').value;
+        const price = document.getElementById('pool-price').value;
+        const description = document.getElementById('pool-description').value;
+        const dimensions = document.getElementById('pool-dimensions').value;
+        const capacity = document.getElementById('pool-capacity').value;
+        const type = document.getElementById('pool-type').value;
+        // Obtener extras seleccionados
+        const extras = [];
+        if (document.getElementById('extra-jacuzzi').checked) extras.push('jacuzzi');
+        if (document.getElementById('extra-barbacoa').checked) extras.push('barbacoa');
+        if (document.getElementById('extra-sombrillas').checked) extras.push('sombrillas');
+        if (document.getElementById('extra-tumbonas').checked) extras.push('tumbonas');
+        if (document.getElementById('extra-duchas').checked) extras.push('duchas');
+        if (document.getElementById('extra-wc').checked) extras.push('wc');
+        // Crear objeto nueva piscina
+        const newPool = {
+          title: title,
+          price: parseInt(price),
+          location: 'centro', // Valor por defecto, podrías añadir un campo para esto
+          capacity: parseInt(capacity),
+          dimensions: dimensions,
+          type: type,
+          extras: extras,
+          rating: 0, // Inicialmente sin calificación
+          image: 'https://images.unsplash.com/photo-1613944197367-43390ca0b361?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80', // Imagen por defecto
+          description: description,
+          userEmail: currentUser ? currentUser.email : null, // Asociar la piscina al usuario
+          availability: newPoolAvailability // Agregar disponibilidad
+        };
+        // Guardar en Firebase
+        const newPoolRef = db.ref('pools').push(newPool);
+        newPoolRef.then(() => {
+           alert(`¡Tu piscina "${title}" ha sido publicada exitosamente! Pronto comenzarás a recibir reservas.`);
+           closeModal('host-modal');
+           this.reset();
+           // Resetear disponibilidad
+           newPoolAvailability = {};
+           updateAvailabilitySummary('availability-summary', newPoolAvailability);
+           // Opcional: Recargar la lista de piscinas
+           loadPools();
+           // Si el modal de "Mis Piscinas" está abierto, recargarlo también
+            if (document.getElementById('my-pools-modal').classList.contains('active')) {
+                loadUserPools();
+            }
+        }).catch((error) => {
+            console.error("Error guardando la piscina:", error);
+            alert("Hubo un error al publicar tu piscina. Inténtalo de nuevo.");
+        });
+      });
+      document.getElementById('reservation-form')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (!currentPool) return;
+        const date = document.getElementById('reservation-date').value;
+        const startTime = document.getElementById('reservation-start-time').value;
+        const duration = document.getElementById('reservation-duration').value;
+        const people = document.getElementById('reservation-people').value;
+        const total = document.getElementById('reservation-total').textContent;
+        // Aquí podrías guardar la reserva en Firebase también
+        const reservationData = {
+            poolId: currentPoolKey, // Usar la clave de la piscina
+            poolTitle: currentPool.title,
+            userEmail: currentUser ? currentUser.email : 'Invitado', // Si hay login real
+            date: date,
+            startTime: startTime,
+            duration: duration,
+            people: people,
+            total: total,
+            timestamp: Date.now()
+        };
+        const newReservationRef = db.ref('reservations').push(reservationData);
+        newReservationRef.then(() => {
+            alert(`¡Reserva confirmada para ${currentPool.title} el ${date} a las ${startTime} por ${duration} horas!`);
+            closeModal('reservation-modal');
+             // Resetear formulario
+            document.getElementById('reservation-form').reset();
+            // Resetear total
+            document.getElementById('reservation-total').textContent = '€0';
+            // Si el modal de reservas está abierto, recargar también las reservas del usuario
+            if (document.getElementById('reservations-modal').classList.contains('active')) {
+              loadReservationsByMe();
+            }
+        }).catch((error) => {
+            console.error("Error guardando la reserva:", error);
+            alert("Hubo un error al confirmar tu reserva. Inténtalo de nuevo.");
+        });
+      });
+      document.getElementById('add-comment-form')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const user = document.getElementById('comment-user').value;
+        const text = document.getElementById('comment-text').value;
+        const rating = parseInt(document.getElementById('comment-rating').value);
+        // Crear objeto nuevo comentario
+        const newComment = {
+          id: Date.now(), // ID único simple
+          user: user,
+          text: text,
+          rating: rating,
+          date: new Date().toISOString().split('T')[0] // Fecha actual
+        };
+        // Guardar en Firebase
+        const newCommentRef = db.ref('comments').push(newComment);
+        newCommentRef.then(() => {
+           loadComments(); // Recargar comentarios
+           this.reset();
+           alert('¡Comentario agregado exitosamente!');
+        }).catch((error) => {
+            console.error("Error guardando el comentario:", error);
+            alert("Hubo un error al agregar el comentario. Inténtalo de nuevo.");
+        });
+      });
+      // Manejar envío del formulario de edición
+      document.getElementById('edit-pool-form')?.addEventListener('submit', editPool);
+      // --- EVENTOS ADICIONALES PARA DISPONIBILIDAD ---
+      // Nueva piscina
+      document.querySelectorAll('.day-btn').forEach(button => {
+        button.addEventListener('click', function() {
+          // Remover clase activa de todos los botones
+          document.querySelectorAll('.day-btn').forEach(btn => btn.classList.remove('active'));
+          // Agregar clase activa al botón clickeado
+          this.classList.add('active');
+          // Seleccionar día
+          selectDay(this.dataset.day);
+        });
+      });
+      document.getElementById('clear-day-schedule')?.addEventListener('click', () => clearDaySchedule('new'));
+      // Edición de piscina
+      document.querySelectorAll('#edit-pool-modal .day-btn').forEach(button => {
+        button.addEventListener('click', function() {
+          // Remover clase activa de todos los botones
+          document.querySelectorAll('#edit-pool-modal .day-btn').forEach(btn => btn.classList.remove('active'));
+          // Agregar clase activa al botón clickeado
+          this.classList.add('active');
+          // Seleccionar día
+          selectedDay = this.dataset.day;
+          document.getElementById('edit-selected-day').textContent = selectedDay.charAt(0).toUpperCase() + selectedDay.slice(1);
+          document.getElementById('edit-time-selector').classList.remove('hidden');
+          generateTimeSlots('edit-time-slots-container', editPoolAvailability[selectedDay] || {});
+        });
+      });
+      document.getElementById('edit-clear-day-schedule')?.addEventListener('click', () => clearDaySchedule('edit'));
+      // --- EVENTOS ADICIONALES ---
+      document.getElementById('reservation-duration')?.addEventListener('change', updateReservationTotal);
+      // --- CARGA INICIAL ---
+      document.addEventListener('DOMContentLoaded', function() {
+        loadPools(); // Cargar piscinas al iniciar
+      });
+    </script>
+</body>
+</html>
